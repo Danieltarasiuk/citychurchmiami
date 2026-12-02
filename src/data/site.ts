@@ -10,8 +10,8 @@ export const links = {
   serve: `${CC}/people/forms/1229750${modal}`,
   englishInterest: `${CC}/people/forms/1377062${modal}`,
   give: `${CC}/giving${modal}`,
-  kidsEs: `${CC}/registrations/events/3800315`,
-  kidsEn: `${CC}/registrations/events/3793386`,
+  kidsEs: '/ninos/', // registro de niños en el sitio (guarda directo en Planning Center)
+  kidsEn: '/en/kids/',
   youtube: 'https://www.youtube.com/@citychurchmiami',
   instagramEs: 'https://www.instagram.com/iglesiadelaciudad.miami/',
   instagramEn: 'https://www.instagram.com/citychurch.miami/',
@@ -77,6 +77,7 @@ export const routes = {
   sunday: { es: '/sunday-gathering/', en: '/sunday-gathering/' },
   english: { es: '/en/english/', en: '/en/english/' },
   baptism: { es: '/bautismo/', en: '/en/baptism/' },
+  kids: { es: '/ninos/', en: '/en/kids/' },
 } as const;
 
 export type RouteKey = keyof typeof routes;

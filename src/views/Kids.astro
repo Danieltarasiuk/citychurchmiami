@@ -1,0 +1,425 @@
+---
+// Registro de niños (CityChurch Kids). Lo llenan los padres en su teléfono o en la
+// tableta de bienvenida. Guarda la familia en Planning Center (ver src/pages/api/kids.ts)
+// y luego se reinicia sola para la siguiente familia.
+import Base from '../layouts/Base.astro';
+import { routes } from '../data/site';
+
+interface Props { lang: 'es' | 'en' }
+const { lang } = Astro.props;
+
+const t = {
+  es: {
+    title: 'Registro de niños',
+    desc: 'Registra a tu familia para CityChurch Kids. Solo una vez; después, tu número de teléfono en el kiosco.',
+    lede: 'Solo lo haces una vez. Después, cada domingo escribes tu número de teléfono en el kiosco y se imprimen las etiquetas de tus niños.',
+    other: 'English',
+    sAdults: 'Adultos de la familia',
+    adult: 'Adulto',
+    primary: 'Contacto principal',
+    first: 'Nombre',
+    last: 'Apellido',
+    phone: 'Teléfono celular',
+    phoneHint: 'Este es el número que usarás en el kiosco.',
+    phoneOpt: 'Teléfono (opcional)',
+    email: 'Correo electrónico (opcional)',
+    addAdult: '+ Agregar otro adulto',
+    addAdultHint: 'Mamá, papá, abuelos o quien recoge a los niños.',
+    sKids: 'Niños',
+    child: 'Niño(a)',
+    birth: 'Fecha de nacimiento',
+    medical: 'Alergias o notas médicas (opcional)',
+    medicalPh: 'Ej.: alergia al maní',
+    diaperQ: '¿Nuestros voluntarios pueden cambiarle el pañal?',
+    diaperYes: 'Sí, pueden cambiarlo',
+    diaperNo: 'No, llámenme a mí',
+    addChild: '+ Agregar otro niño',
+    remove: 'Quitar',
+    sPhotos: 'Fotos y videos',
+    photosQ: 'Tomamos fotos y videos en nuestras reuniones para el sitio web, YouTube y redes sociales. ¿Podemos incluir a tus niños?',
+    photosYes: 'Sí, con nombre si corresponde',
+    photosGroup: 'Solo en fotos de grupo, sin nombre',
+    photosNo: 'No, prefiero que no aparezcan',
+    sAgree: 'Acuerdos',
+    agreeMedical: 'Autorizo a los líderes y voluntarios de Iglesia de la Ciudad (CityChurch Miami) a dar primeros auxilios a mis niños y, en caso de emergencia, a buscar atención médica si no es posible contactarme de inmediato. Entiendo que mis niños participarán en juegos y actividades, y libero a la iglesia, sus líderes y voluntarios de responsabilidad por lesiones o accidentes durante estas actividades, en la medida permitida por la ley.',
+    agreeGuardian: 'Confirmo que soy el padre, la madre o el tutor legal de los niños registrados y que la información es correcta.',
+    submit: 'Registrar a mi familia',
+    sending: 'Guardando…',
+    doneTitle: '¡Listo!',
+    doneText: 'Ahora ve al kiosco, escribe tu número de teléfono e imprime las etiquetas de tus niños.',
+    doneAgain: 'Registrar otra familia',
+    doneReset: 'Se reinicia en',
+    errFix: 'Revisa los campos marcados.',
+    errDiaper: 'Responde la pregunta del pañal.',
+    errServer: 'No pudimos guardar el registro. Inténtalo otra vez o pide ayuda a un voluntario.',
+  },
+  en: {
+    title: 'Kids registration',
+    desc: 'Register your family for CityChurch Kids. Just once; after that, your phone number at the kiosk.',
+    lede: 'You only do this once. After that, every Sunday you type your phone number at the kiosk and your kids’ name tags print.',
+    other: 'Español',
+    sAdults: 'Adults in the family',
+    adult: 'Adult',
+    primary: 'Main contact',
+    first: 'First name',
+    last: 'Last name',
+    phone: 'Cell phone',
+    phoneHint: 'This is the number you’ll use at the kiosk.',
+    phoneOpt: 'Phone (optional)',
+    email: 'Email (optional)',
+    addAdult: '+ Add another adult',
+    addAdultHint: 'Mom, dad, grandparents, or whoever picks up the kids.',
+    sKids: 'Kids',
+    child: 'Child',
+    birth: 'Date of birth',
+    medical: 'Allergies or medical notes (optional)',
+    medicalPh: 'e.g. peanut allergy',
+    diaperQ: 'May our volunteers change their diaper?',
+    diaperYes: 'Yes, they may',
+    diaperNo: 'No, please come get me',
+    addChild: '+ Add another child',
+    remove: 'Remove',
+    sPhotos: 'Photos and videos',
+    photosQ: 'We take photos and videos at our gatherings for our website, YouTube, and social media. May we include your kids?',
+    photosYes: 'Yes, with name if relevant',
+    photosGroup: 'Group photos only, no names',
+    photosNo: 'No, please leave them out',
+    sAgree: 'Agreements',
+    agreeMedical: 'I authorize CityChurch Miami leaders and volunteers to provide first aid to my children and, in an emergency, to seek medical care if I cannot be reached immediately. I understand my children will take part in games and activities, and I release the church, its leaders, and volunteers from liability for injuries or accidents during these activities, to the extent permitted by law.',
+    agreeGuardian: 'I confirm that I am the parent or legal guardian of the children registered and that the information is accurate.',
+    submit: 'Register my family',
+    sending: 'Saving…',
+    doneTitle: 'All set!',
+    doneText: 'Now head to the kiosk, type your phone number, and print your kids’ name tags.',
+    doneAgain: 'Register another family',
+    doneReset: 'Resets in',
+    errFix: 'Please check the highlighted fields.',
+    errDiaper: 'Please answer the diaper question.',
+    errServer: 'We couldn’t save your registration. Please try again or ask a volunteer for help.',
+  },
+}[lang];
+---
+<Base lang={lang} page="kids" title={t.title} description={t.desc} bare>
+  <main class="kids" data-lang={lang}>
+    <header class="k-top">
+      <a href={routes.home[lang]} class="k-logo" aria-label="Home"><img src="/brand/symbol-black.png" alt="" width="56" height="56" /></a>
+      <a class="k-lang" href={routes.kids[lang === 'es' ? 'en' : 'es']}>{t.other}</a>
+    </header>
+
+    <form id="kids-form" novalidate>
+      <p class="eyebrow">CityChurch Kids</p>
+      <h1>{t.title}</h1>
+      <p class="lede">{t.lede}</p>
+
+      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <section class="k-sec">
+        <h2><span>1</span>{t.sAdults}</h2>
+        <div id="adults"></div>
+        <button type="button" class="k-add" id="add-adult">{t.addAdult}</button>
+        <p class="k-hint">{t.addAdultHint}</p>
+      </section>
+
+      <section class="k-sec">
+        <h2><span>2</span>{t.sKids}</h2>
+        <div id="children"></div>
+        <button type="button" class="k-add" id="add-child">{t.addChild}</button>
+      </section>
+
+      <section class="k-sec">
+        <h2><span>3</span>{t.sPhotos}</h2>
+        <fieldset class="k-choice" id="photos">
+          <legend>{t.photosQ}</legend>
+          <label><input type="radio" name="photos" value="yes" required /> {t.photosYes}</label>
+          <label><input type="radio" name="photos" value="group" /> {t.photosGroup}</label>
+          <label><input type="radio" name="photos" value="no" /> {t.photosNo}</label>
+        </fieldset>
+      </section>
+
+      <section class="k-sec">
+        <h2><span>4</span>{t.sAgree}</h2>
+        <label class="k-check"><input type="checkbox" name="agreeMedical" required /> <span>{t.agreeMedical}</span></label>
+        <label class="k-check"><input type="checkbox" name="agreeGuardian" required /> <span>{t.agreeGuardian}</span></label>
+      </section>
+
+      <p class="k-error" id="k-error" role="alert" hidden></p>
+      <button type="submit" class="btn btn--orange k-submit">{t.submit}</button>
+    </form>
+
+    <section class="k-done" id="k-done" hidden aria-live="polite">
+      <div class="k-tick" aria-hidden="true">✓</div>
+      <h1>{t.doneTitle}</h1>
+      <p>{t.doneText}</p>
+      <button type="button" class="btn" id="k-again">{t.doneAgain}</button>
+      <p class="k-hint">{t.doneReset} <span id="k-count">12</span> s</p>
+    </section>
+  </main>
+
+  <template id="tpl-adult">
+    <fieldset class="k-card" data-kind="adult">
+      <legend><span class="k-n"></span><button type="button" class="k-remove">{t.remove}</button></legend>
+      <div class="k-grid">
+        <label>{t.first}<input name="first" autocomplete="given-name" required /></label>
+        <label>{t.last}<input name="last" autocomplete="family-name" required /></label>
+        <label class="k-phone">{t.phone}<input name="phone" type="tel" inputmode="tel" autocomplete="tel" /><small>{t.phoneHint}</small></label>
+        <label class="k-email">{t.email}<input name="email" type="email" autocomplete="email" /></label>
+      </div>
+    </fieldset>
+  </template>
+
+  <template id="tpl-child">
+    <fieldset class="k-card" data-kind="child">
+      <legend><span class="k-n"></span><button type="button" class="k-remove">{t.remove}</button></legend>
+      <div class="k-grid">
+        <label>{t.first}<input name="first" autocomplete="off" required /></label>
+        <label>{t.last}<input name="last" autocomplete="off" required /></label>
+        <label>{t.birth}<input name="birthdate" type="date" required /></label>
+        <label class="k-wide">{t.medical}<input name="medical" placeholder={t.medicalPh} maxlength="300" /></label>
+      </div>
+      <div class="k-choice k-diaper" hidden>
+        <p class="k-q">{t.diaperQ}</p>
+        <label><input type="radio" value="volunteer" /> {t.diaperYes}</label>
+        <label><input type="radio" value="parents" /> {t.diaperNo}</label>
+      </div>
+    </fieldset>
+  </template>
+
+  <script type="application/json" id="k-i18n" set:html={JSON.stringify({
+    adult: t.adult, primary: t.primary, child: t.child, phoneOpt: t.phoneOpt, phone: t.phone,
+    submit: t.submit, sending: t.sending, errFix: t.errFix, errDiaper: t.errDiaper, errServer: t.errServer,
+  })} />
+
+  <script>
+    const T = JSON.parse(document.getElementById('k-i18n')!.textContent!);
+    const form = document.getElementById('kids-form') as HTMLFormElement;
+    const adultsBox = document.getElementById('adults')!;
+    const kidsBox = document.getElementById('children')!;
+    const errBox = document.getElementById('k-error')!;
+    const done = document.getElementById('k-done')!;
+    const submitBtn = form.querySelector('.k-submit') as HTMLButtonElement;
+    const lang = (document.querySelector('.kids') as HTMLElement).dataset.lang;
+    let uid = 0;
+
+    const tpl = (id: string) =>
+      (document.getElementById(id) as HTMLTemplateElement).content.firstElementChild!.cloneNode(true) as HTMLFieldSetElement;
+    const input = (card: Element, name: string) => card.querySelector(`[name="${name}"]`) as HTMLInputElement;
+    const primaryLast = () => input(adultsBox.firstElementChild!, 'last')?.value.trim() ?? '';
+
+    function renumber() {
+      [...adultsBox.children].forEach((c, i) => {
+        c.querySelector('.k-n')!.textContent = i === 0 ? `${T.adult} 1 · ${T.primary}` : `${T.adult} ${i + 1}`;
+        (c.querySelector('.k-remove') as HTMLElement).hidden = i === 0;
+        const ph = input(c, 'phone');
+        ph.required = i === 0;
+        ph.closest('label')!.firstChild!.textContent = i === 0 ? T.phone : T.phoneOpt;
+        (c.querySelector('small') as HTMLElement).hidden = i !== 0;
+        (c.querySelector('.k-email') as HTMLElement).hidden = i !== 0;
+      });
+      [...kidsBox.children].forEach((c, i) => {
+        c.querySelector('.k-n')!.textContent = `${T.child} ${i + 1}`;
+        (c.querySelector('.k-remove') as HTMLElement).hidden = kidsBox.children.length === 1;
+      });
+    }
+
+    function addAdult(focus = false) {
+      const card = tpl('tpl-adult');
+      card.querySelector('.k-remove')!.addEventListener('click', () => { card.remove(); renumber(); });
+      adultsBox.append(card);
+      renumber();
+      if (focus) input(card, 'first').focus();
+    }
+
+    function ageYears(iso: string) {
+      if (!iso) return null;
+      const [y, m, d] = iso.split('-').map(Number);
+      const now = new Date();
+      let a = now.getFullYear() - y;
+      if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) a--;
+      return a;
+    }
+
+    function addChild(focus = false) {
+      const card = tpl('tpl-child');
+      const id = ++uid;
+      card.querySelectorAll('.k-diaper input').forEach((r) => ((r as HTMLInputElement).name = `diaper-${id}`));
+      const last = input(card, 'last');
+      last.value = primaryLast();
+      last.addEventListener('input', () => (last.dataset.touched = '1'));
+      const birth = input(card, 'birthdate');
+      birth.max = new Date().toISOString().slice(0, 10);
+      birth.addEventListener('change', () => {
+        const a = ageYears(birth.value);
+        (card.querySelector('.k-diaper') as HTMLElement).hidden = !(a !== null && a < 4);
+      });
+      card.querySelector('.k-remove')!.addEventListener('click', () => { card.remove(); renumber(); });
+      kidsBox.append(card);
+      renumber();
+      if (focus) input(card, 'first').focus();
+    }
+
+    // El apellido de los niños sigue al del contacto principal, hasta que lo cambien a mano.
+    adultsBox.addEventListener('input', (e) => {
+      const el = e.target as HTMLInputElement;
+      if (el.name !== 'last' || el.closest('.k-card') !== adultsBox.firstElementChild) return;
+      kidsBox.querySelectorAll<HTMLInputElement>('[name="last"]').forEach((l) => { if (!l.dataset.touched) l.value = el.value; });
+    });
+
+    document.getElementById('add-adult')!.addEventListener('click', () => addAdult(true));
+    document.getElementById('add-child')!.addEventListener('click', () => addChild(true));
+
+    function reset() {
+      form.reset();
+      adultsBox.innerHTML = '';
+      kidsBox.innerHTML = '';
+      addAdult();
+      addChild();
+      errBox.hidden = true;
+      form.querySelectorAll('.bad').forEach((x) => x.classList.remove('bad'));
+      done.hidden = true;
+      form.hidden = false;
+      window.scrollTo(0, 0);
+    }
+
+    function showError(msg: string) {
+      errBox.textContent = msg;
+      errBox.hidden = false;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      form.querySelectorAll('.bad').forEach((x) => x.classList.remove('bad'));
+      errBox.hidden = true;
+
+      let ok = true;
+      form.querySelectorAll<HTMLInputElement>('input').forEach((el) => {
+        if (el.closest('[hidden]')) return;
+        if (el.name === 'phone' && el.value && el.value.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '').length !== 10) {
+          el.setCustomValidity('phone');
+        } else el.setCustomValidity('');
+        if (!el.checkValidity()) {
+          ok = false;
+          (el.closest('label, fieldset.k-choice') ?? el).classList.add('bad');
+        }
+      });
+      let diaperMissing = false;
+      kidsBox.querySelectorAll('.k-diaper:not([hidden])').forEach((d) => {
+        if (!d.querySelector('input:checked')) { ok = false; diaperMissing = true; d.classList.add('bad'); }
+      });
+      if (!ok) {
+        showError(diaperMissing ? T.errDiaper : T.errFix);
+        form.querySelector('.bad')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const fd = new FormData(form);
+      const payload = {
+        lang,
+        website: fd.get('website'),
+        adults: [...adultsBox.children].map((c) => ({
+          first: input(c, 'first').value, last: input(c, 'last').value,
+          phone: input(c, 'phone').value, email: input(c, 'email').value,
+        })),
+        children: [...kidsBox.children].map((c) => {
+          const diaper = c.querySelector('.k-diaper:not([hidden]) input:checked') as HTMLInputElement | null;
+          return {
+            first: input(c, 'first').value, last: input(c, 'last').value,
+            birthdate: input(c, 'birthdate').value, medical: input(c, 'medical').value,
+            diaper: diaper?.value ?? '',
+          };
+        }),
+        photos: fd.get('photos'),
+        agreeMedical: fd.get('agreeMedical') === 'on',
+        agreeGuardian: fd.get('agreeGuardian') === 'on',
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = T.sending;
+      try {
+        const res = await fetch('/api/kids', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error ?? 'server');
+        form.hidden = true;
+        done.hidden = false;
+        window.scrollTo(0, 0);
+        let n = 12;
+        const count = document.getElementById('k-count')!;
+        count.textContent = String(n);
+        const timer = setInterval(() => {
+          n--;
+          count.textContent = String(n);
+          if (n <= 0) { clearInterval(timer); reset(); }
+        }, 1000);
+        document.getElementById('k-again')!.onclick = () => { clearInterval(timer); reset(); };
+      } catch {
+        showError(T.errServer);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = T.submit;
+      }
+    });
+
+    reset();
+  </script>
+</Base>
+
+<style>
+  .kids { max-width: 680px; margin: 0 auto; padding: 1rem 1.1rem 4rem; }
+  .k-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+  .k-logo img { width: 48px; height: 48px; }
+  .k-lang { font-weight: 600; text-decoration: none; border: 1.5px solid var(--charcoal); border-radius: 999px; padding: 0.35em 1em; font-size: 0.95rem; }
+  .eyebrow { font-family: var(--display); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange-ink); margin: 0 0 0.3rem; font-size: 0.95rem; }
+  h1 { font-family: var(--scripture); font-weight: 500; font-size: var(--step-3); line-height: 1.05; margin: 0 0 0.75rem; }
+  .lede { color: var(--ink-2); margin-bottom: 2rem; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+  .k-sec { margin: 0 0 2.25rem; }
+  .k-sec h2 { display: flex; align-items: center; gap: 0.6rem; font-family: var(--scripture); font-weight: 500; font-size: var(--step-1); margin: 0 0 0.9rem; }
+  .k-sec h2 span { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--charcoal); color: var(--cream); font-family: var(--body); font-size: 0.75em; font-weight: 600; }
+
+  .k-card { border: 1px solid var(--line); background: var(--white); border-radius: 14px; padding: 1rem 1rem 1.1rem; margin: 0 0 0.9rem; min-width: 0; }
+  .k-card legend { display: contents; }
+  .k-card legend .k-n { display: block; font-weight: 600; font-size: 0.95rem; color: var(--orange-ink); margin-bottom: 0.6rem; }
+  .k-card { position: relative; }
+  .k-remove { position: absolute; top: 0.8rem; right: 0.9rem; background: none; border: 0; color: var(--ink-2); text-decoration: underline; font: inherit; font-size: 0.9rem; cursor: pointer; padding: 0.2rem; }
+  .k-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .k-wide, .k-phone, .k-email { grid-column: 1 / -1; }
+  @media (max-width: 480px) { .k-grid { grid-template-columns: 1fr; } }
+
+  label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.95rem; font-weight: 600; }
+  label small { font-weight: 400; color: var(--ink-2); font-size: 0.85rem; }
+  input:not([type='radio']):not([type='checkbox']) {
+    font: inherit; font-weight: 400; font-size: 1.05rem; padding: 0.7em 0.8em; min-height: 48px;
+    border: 1.5px solid var(--stone); border-radius: 10px; background: var(--cream); color: var(--charcoal); width: 100%;
+  }
+  input:focus { outline: 2px solid var(--orange); outline-offset: 1px; border-color: var(--orange); }
+
+  .k-choice { border: 0; padding: 0; margin: 0; display: grid; gap: 0.5rem; min-width: 0; }
+  .k-choice legend, .k-q { font-weight: 400; margin: 0 0 0.6rem; padding: 0; color: var(--ink-2); max-width: none; }
+  .k-diaper { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px dashed var(--line); }
+  .k-diaper .k-q { font-weight: 600; color: var(--charcoal); }
+  .k-choice label, .k-check {
+    flex-direction: row; align-items: center; gap: 0.75rem; font-weight: 400;
+    background: var(--white); border: 1.5px solid var(--line); border-radius: 12px; padding: 0.85rem 1rem; cursor: pointer; min-height: 52px;
+  }
+  .k-diaper label { background: var(--cream); }
+  .k-check { align-items: flex-start; font-size: 0.92rem; line-height: 1.5; margin-bottom: 0.7rem; }
+  .k-choice input, .k-check input { width: 1.3rem; height: 1.3rem; accent-color: var(--orange-ink); flex: none; margin: 0.1rem 0 0; }
+  .k-choice label:has(input:checked), .k-check:has(input:checked) { border-color: var(--charcoal); }
+
+  .k-add { width: 100%; font: inherit; font-weight: 600; padding: 0.9rem; border-radius: 12px; border: 1.5px dashed var(--charcoal); background: transparent; color: var(--charcoal); cursor: pointer; min-height: 52px; }
+  .k-add:hover { background: var(--white); }
+  .k-hint { font-size: 0.88rem; color: var(--ink-2); margin: 0.5rem 0 0; }
+
+  .bad, .bad input { border-color: #B3261E !important; }
+  label.bad, .k-diaper.bad .k-q { color: #B3261E; }
+  .k-error { background: #FBE9E7; color: #8C1D18; border-radius: 10px; padding: 0.8rem 1rem; font-weight: 600; max-width: none; }
+  .k-submit { width: 100%; font-size: 1.15rem; padding: 1.05em; }
+  .k-submit:disabled { opacity: 0.6; }
+
+  .k-done { text-align: center; padding: 3rem 0; }
+  .k-done p { margin: 0 auto 1.5rem; }
+  .k-tick { width: 88px; height: 88px; margin: 0 auto 1.25rem; border-radius: 50%; background: var(--orange); display: grid; place-items: center; font-size: 2.8rem; font-weight: 700; }
+  [hidden] { display: none !important; }
+</style>
