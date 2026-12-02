@@ -111,8 +111,6 @@ const t = {
       <h1>{t.title}</h1>
       <p class="lede">{t.lede}</p>
 
-      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-
       <section class="k-sec">
         <h2><span>1</span>{t.sAdults}</h2>
         <div id="adults"></div>
@@ -314,7 +312,6 @@ const t = {
       const fd = new FormData(form);
       const payload = {
         lang,
-        website: fd.get('website'),
         adults: [...adultsBox.children].map((c) => ({
           first: input(c, 'first').value, last: input(c, 'last').value,
           phone: input(c, 'phone').value, email: input(c, 'email').value,
@@ -372,7 +369,6 @@ const t = {
   .eyebrow { font-family: var(--display); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange-ink); margin: 0 0 0.3rem; font-size: 0.95rem; }
   h1 { font-family: var(--scripture); font-weight: 500; font-size: var(--step-3); line-height: 1.05; margin: 0 0 0.75rem; }
   .lede { color: var(--ink-2); margin-bottom: 2rem; }
-  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
   .k-sec { margin: 0 0 2.25rem; }
   .k-sec h2 { display: flex; align-items: center; gap: 0.6rem; font-family: var(--scripture); font-weight: 500; font-size: var(--step-1); margin: 0 0 0.9rem; }
