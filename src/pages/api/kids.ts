@@ -8,6 +8,9 @@ import {
 
 export const prerender = false;
 
+// En las vistas previas devolvemos el detalle del error para poder diagnosticar.
+const isPreview = (process.env.VERCEL_ENV ?? 'development') !== 'production';
+
 type Adult = { first: string; last: string; phone?: string; email?: string };
 type Child = { first: string; last: string; birthdate: string; medical?: string; diaper?: 'volunteer' | 'parents' | '' };
 type Body = {
@@ -121,6 +124,7 @@ export const POST: APIRoute = async ({ request }) => {
       members.find((m) => sameName(m.first, first) && sameName(m.last, last))?.id;
 
     // 2. Adultos
+    let emailWarning = '';
     const adultIds: string[] = [];
     const newIds: string[] = [];
     for (const a of b.adults) {
@@ -128,7 +132,10 @@ export const POST: APIRoute = async ({ request }) => {
       if (!id) {
         id = await createPerson({ first_name: a.first, last_name: a.last, child: false });
         if (a.phone) await addPhone(id, digitsOf(a.phone));
-        if (a.email) await addEmail(id, a.email);
+        if (a.email) {
+          // El correo es opcional: si Planning Center lo rechaza, seguimos con el registro.
+          try { await addEmail(id, a.email); } catch (e) { console.error('email skipped', e); emailWarning = String(e); }
+        }
         newIds.push(id);
       }
       adultIds.push(id);
@@ -161,9 +168,9 @@ export const POST: APIRoute = async ({ request }) => {
       for (const id of newIds) await addToHousehold(householdId, id);
     }
 
-    return json(200, { ok: true, returning: Boolean(match) });
+    return json(200, { ok: true, returning: Boolean(match), ...(isPreview && emailWarning ? { emailWarning } : {}) });
   } catch (err) {
     console.error('kids registration failed', err);
-    return json(500, { ok: false, error: 'server' });
+    return json(500, { ok: false, error: 'server', ...(isPreview ? { detail: String(err) } : {}) });
   }
 };
