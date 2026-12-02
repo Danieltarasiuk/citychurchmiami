@@ -3,11 +3,11 @@
 // Cuando haya fecha y formulario propio, actualiza nextDate y signup.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import { links, routes, type Lang } from '../data/site';
+import { links, routes, contact, type Lang } from '../data/site';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 
-const signup = links.stayConnected; // TODO: formulario propio de bautismo
+const signup = contact(lang); // TODO: formulario propio de bautismo
 const nextDate: Record<Lang, string> = { es: 'Próxima fecha por anunciar', en: 'Next date coming soon' };
 
 const copy = {

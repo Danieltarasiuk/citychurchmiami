@@ -1,5 +1,5 @@
 ---
-import { links, routes, nav, sunday, type Lang } from '../data/site';
+import { links, routes, nav, sunday, contact, type Lang } from '../data/site';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const es = lang === 'es';
@@ -31,7 +31,7 @@ const es = lang === 'es';
     <div>
       <h2 class="label">{es ? 'Conéctate' : 'Connect'}</h2>
       <ul>
-        <li><a href={links.stayConnected}>{es ? 'Mantente conectado' : 'Stay connected'}</a></li>
+        <li><a href={contact(lang)}>{es ? 'Mantente conectado' : 'Stay connected'}</a></li>
         <li><a href={links.joinHouseChurch}>{es ? 'Únete a una iglesia en casa' : 'Join a house church'}</a></li>
         <li><a href={links.serve}>{es ? 'Sirve con nosotros' : 'Serve with us'}</a></li>
         <li><a href={links.give}>{es ? 'Dar' : 'Give'}</a></li>

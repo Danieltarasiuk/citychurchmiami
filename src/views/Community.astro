@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import { links, routes, type Lang } from '../data/site';
+import { links, routes, contact, type Lang } from '../data/site';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 
@@ -85,7 +85,7 @@ const copy = {
           <article class="card">
             <h3>{g.t}</h3>
             <p class="muted">{g.d}</p>
-            <a class="arrow-link" href={g.href ?? links.stayConnected}>{g.l ?? copy.connect}</a>
+            <a class="arrow-link" href={g.href ?? contact(lang)}>{g.l ?? copy.connect}</a>
           </article>
         ))}
       </div>

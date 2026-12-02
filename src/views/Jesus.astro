@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import { links, routes, type Lang } from '../data/site';
+import { links, routes, contact, type Lang } from '../data/site';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 
@@ -41,7 +41,7 @@ const copy = {
     nextTitle: 'No tienes que resolverlo solo.',
     nextText: 'Si algo de esto resonó contigo, si tienes preguntas o dudas, o simplemente quieres saber más, nos encantaría conversar contigo.',
     cards: [
-      { t: '¿Tienes preguntas?', d: 'Escríbenos. Hay personas reales al otro lado, dispuestas a conversar sin juzgar.', l: 'Escríbenos', href: links.stayConnected },
+      { t: '¿Tienes preguntas?', d: 'Escríbenos. Hay personas reales al otro lado, dispuestas a conversar sin juzgar.', l: 'Escríbenos', href: contact(lang) },
       { t: 'Conoce nuestra comunidad', d: 'Una iglesia en casa puede ser el lugar donde la fe cobra vida. Encuentra una cerca de ti.', l: 'Iglesias en casa', href: routes.houses.es },
       { t: 'Ven un domingo', d: 'Escucha la Biblia enseñada de manera simple y clara. Ven tal como estás.', l: 'Planea tu visita', href: routes.first.es },
       { t: '¿Ya confiaste en Jesús?', d: 'El bautismo es la manera de contarlo públicamente. Te acompañamos en cada paso.', l: 'Sobre el bautismo', href: routes.baptism.es },
@@ -82,7 +82,7 @@ const copy = {
     nextTitle: 'You don’t have to figure it out alone.',
     nextText: 'If any of this resonated with you, if you have questions or doubts, or you just want to know more, we would love to talk with you.',
     cards: [
-      { t: 'Have questions?', d: 'Write to us. There are real people on the other side, ready to talk without judgment.', l: 'Write to us', href: links.stayConnected },
+      { t: 'Have questions?', d: 'Write to us. There are real people on the other side, ready to talk without judgment.', l: 'Write to us', href: contact(lang) },
       { t: 'Meet our community', d: 'A house church can be the place where faith comes alive. Find one near you.', l: 'House churches', href: routes.houses.en },
       { t: 'Come on a Sunday', d: 'Hear the Bible taught simply and clearly. Come as you are.', l: 'Plan your visit', href: routes.first.en },
       { t: 'Already trusted Jesus?', d: 'Baptism is how you tell that story publicly. We\u2019ll walk with you every step.', l: 'About baptism', href: routes.baptism.en },

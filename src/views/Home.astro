@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { links, routes, sunday, playlists, playlistEmbed, type Lang } from '../data/site';
+import { links, routes, sunday, playlists, playlistEmbed, contact, type Lang } from '../data/site';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const es = lang === 'es';
@@ -163,7 +163,7 @@ const copy = {
     <div class="wrap">
       <h2>{copy.newTitle}</h2>
       <p>{copy.newText}</p>
-      <div class="btn-row"><a class="btn btn--light" href={links.stayConnected}>{copy.newBtn}</a></div>
+      <div class="btn-row"><a class="btn btn--light" href={contact(lang)}>{copy.newBtn}</a></div>
     </div>
   </section>
 
@@ -203,7 +203,7 @@ const copy = {
         <h2>{copy.ctaTitle}</h2>
         <p class="lead">{copy.ctaText}</p>
       </div>
-      <a class="btn btn--orange" href={links.stayConnected}>{copy.ctaBtn}</a>
+      <a class="btn btn--orange" href={contact(lang)}>{copy.ctaBtn}</a>
     </div>
   </section>
 </Base>

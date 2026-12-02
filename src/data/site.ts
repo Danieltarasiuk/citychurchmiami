@@ -4,7 +4,8 @@ export const CC = 'https://citychurchmia.churchcenter.com';
 const modal = '?open-in-church-center-modal=true';
 
 export const links = {
-  stayConnected: `${CC}/people/forms/917264${modal}`,
+  stayConnected: `${CC}/people/forms/917264${modal}`, // contacto en español
+  stayConnectedEn: `${CC}/people/forms/1381005${modal}`, // contacto en inglés
   joinHouseChurch: `${CC}/people/forms/488200${modal}`,
   serve: `${CC}/people/forms/1229750${modal}`,
   englishInterest: `${CC}/people/forms/1377062${modal}`,
@@ -60,6 +61,9 @@ export const playlistUrl = (id: string) => `https://www.youtube.com/playlist?lis
 export const playlistEmbed = (id: string) => `https://www.youtube-nocookie.com/embed/videoseries?list=${id}`;
 
 export type Lang = 'es' | 'en';
+
+// Formulario de contacto según el idioma de la página.
+export const contact = (lang: Lang) => (lang === 'en' ? links.stayConnectedEn : links.stayConnected);
 
 // Rutas en cada idioma. La clave es la misma página.
 export const routes = {
