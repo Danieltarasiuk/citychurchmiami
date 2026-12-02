@@ -20,7 +20,6 @@ type Body = {
   photos: 'yes' | 'group' | 'no';
   agreeMedical: boolean;
   agreeGuardian: boolean;
-  website?: string; // trampa para bots: debe venir vacío
 };
 
 const clean = (s: unknown, max = 60) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -80,7 +79,6 @@ export const POST: APIRoute = async ({ request }) => {
   } catch {
     return json(400, { ok: false, error: 'json' });
   }
-  if (raw?.website) return json(200, { ok: true }); // bot
 
   const b: Body = {
     lang: raw.lang === 'en' ? 'en' : 'es',
